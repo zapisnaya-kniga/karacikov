@@ -14,7 +14,7 @@
   <meta name="theme-color" content="#f3f7fd" />
   <meta name="format-detection" content="telephone=no" />
 
-  <!-- Icons & Manifest (relative paths work on any GitHub Pages repo) -->
+  <!-- Icons & Manifest -->
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
@@ -35,9 +35,11 @@
       --accent-strong: #2563eb;
       --accent-indigo: #6366f1;
       --accent-soft: rgba(59, 130, 246, 0.11);
-      --accent-glow: rgba(59, 130, 246, 0.24);
       --success: #0ea5a4;
+      --success-strong: #0d9488;
       --success-soft: rgba(14, 165, 164, 0.11);
+      --warning: #d97706;
+      --warning-soft: rgba(245, 158, 11, 0.12);
       --danger: #e11d48;
       --danger-soft: rgba(225, 29, 72, 0.10);
       --shadow-sm: 0 4px 16px rgba(30, 58, 110, 0.055), 0 1px 2px rgba(30, 58, 110, 0.03);
@@ -133,12 +135,12 @@
       100% { transform: translate3d(-18px, 34px, 0) scale(0.97); }
     }
 
-    /* Main Container */
+    /* Main Container — generous top offset below Dynamic Island / status bar */
     .app-shell {
       max-width: 1120px;
       margin: 0 auto;
       padding:
-        calc(env(safe-area-inset-top, 0px) + 28px)
+        calc(env(safe-area-inset-top, 0px) + 42px)
         20px
         calc(env(safe-area-inset-bottom, 0px) + 28px);
       min-height: 100vh;
@@ -191,6 +193,13 @@
       font-weight: 450;
     }
 
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .total-badge {
       display: inline-flex;
       align-items: center;
@@ -215,6 +224,62 @@
       border-radius: 50%;
       background: linear-gradient(135deg, #3b82f6, #14b8a6);
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .total-dot.synced {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .total-dot.syncing {
+      background: #3b82f6;
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    .total-dot.error {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.3); opacity: 0.55; }
+    }
+
+    .sync-refresh-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text-secondary);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+      touch-action: manipulation;
+    }
+
+    .sync-refresh-btn.visible {
+      display: grid;
+    }
+
+    .sync-refresh-btn:hover {
+      background: #ffffff;
+      color: var(--accent-strong);
+    }
+
+    .sync-refresh-btn.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
 
     /* Controls Bar */
@@ -671,7 +736,7 @@
       outline: none;
     }
 
-    /* Lightbox */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -695,11 +760,11 @@
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       max-height: calc(100dvh - 40px);
       overflow-y: auto;
       border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid #ffffff;
       box-shadow: var(--shadow-lg);
       padding: 26px;
@@ -879,7 +944,7 @@
       max-width: 1120px;
       margin: 0 auto;
       padding:
-        calc(env(safe-area-inset-top, 0px) + 22px)
+        calc(env(safe-area-inset-top, 0px) + 42px)
         20px
         calc(env(safe-area-inset-bottom, 0px) + 40px);
     }
@@ -940,30 +1005,70 @@
       font-size: 12.5px;
       font-weight: 600;
       color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .stat-pill strong {
       color: var(--text-primary);
     }
 
-    .admin-hint {
+    .db-banner {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px 15px;
-      border-radius: 16px;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px solid rgba(59, 130, 246, 0.16);
-      color: #264882;
-      font-size: 13px;
-      line-height: 1.45;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #ffffff;
+      box-shadow: var(--shadow-sm);
       margin-bottom: 18px;
     }
 
-    .admin-hint svg {
+    .db-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .db-status-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
-      margin-top: 1px;
-      color: var(--accent-strong);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .db-status-icon.connected {
+      background: var(--success-soft);
+      color: var(--success-strong);
+    }
+
+    .db-banner-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .db-banner-desc {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .db-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .admin-toolbar {
@@ -1028,7 +1133,12 @@
       touch-action: manipulation;
     }
 
-    .btn:active {
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -1038,7 +1148,7 @@
       box-shadow: 0 8px 20px rgba(59, 130, 246, 0.28);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       box-shadow: 0 10px 24px rgba(59, 130, 246, 0.36);
       transform: translateY(-1px);
     }
@@ -1050,7 +1160,7 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #ffffff;
       border-color: rgba(59, 130, 246, 0.32);
       color: var(--accent-strong);
@@ -1062,7 +1172,7 @@
       box-shadow: 0 8px 18px rgba(14, 165, 164, 0.24);
     }
 
-    .btn-success:hover {
+    .btn-success:hover:not(:disabled) {
       transform: translateY(-1px);
     }
 
@@ -1072,7 +1182,7 @@
       border-color: rgba(225, 29, 72, 0.14);
     }
 
-    .btn-danger-soft:hover {
+    .btn-danger-soft:hover:not(:disabled) {
       background: rgba(225, 29, 72, 0.16);
     }
 
@@ -1224,7 +1334,7 @@
       flex: 1;
     }
 
-    /* Form Controls inside Edit Modal */
+    /* Form Controls inside Modals */
     .modal-header {
       display: flex;
       align-items: center;
@@ -1370,6 +1480,51 @@
       flex: 1;
     }
 
+    .sql-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f1f5fb;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .sql-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sql-code {
+      margin: 0;
+      padding: 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #1e293b;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 135px;
+    }
+
+    .db-note {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(59, 130, 246, 0.08);
+      color: #25467d;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
     /* Confirm Modal */
     .confirm-card {
       max-width: 350px;
@@ -1426,6 +1581,8 @@
       align-items: center;
       gap: 8px;
       animation: toastIn 0.34s var(--ease-spring) both;
+      text-align: center;
+      max-width: calc(100vw - 32px);
     }
 
     .toast.out {
@@ -1452,7 +1609,6 @@
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Hidden file inputs */
     .sr-only-input {
       position: absolute;
       width: 1px;
@@ -1461,13 +1617,20 @@
       pointer-events: none;
     }
 
-    /* Responsive tweaks */
+    /* Mobile & iPhone PWA spacing (lowered header for clean clearance under Dynamic Island) */
     @media (max-width: 640px) {
       .app-shell {
         padding:
-          calc(env(safe-area-inset-top, 0px) + 18px)
+          calc(env(safe-area-inset-top, 0px) + 46px)
           14px
-          calc(env(safe-area-inset-bottom, 0px) + 22px);
+          calc(env(safe-area-inset-bottom, 0px) + 24px);
+      }
+
+      .admin-container {
+        padding:
+          calc(env(safe-area-inset-top, 0px) + 46px)
+          14px
+          calc(env(safe-area-inset-bottom, 0px) + 34px);
       }
 
       .header {
@@ -1475,10 +1638,6 @@
         flex-direction: column;
         gap: 12px;
         margin-bottom: 18px;
-      }
-
-      .total-badge {
-        align-self: flex-start;
       }
 
       .controls {
@@ -1521,6 +1680,13 @@
       }
     }
 
+    @media all and (display-mode: standalone) and (max-width: 640px) {
+      .app-shell,
+      .admin-container {
+        padding-top: max(calc(env(safe-area-inset-top, 0px) + 50px), 68px);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1553,9 +1719,17 @@
           <p>Контакты руководства и одногруппников</p>
         </div>
       </div>
-      <div class="total-badge" id="totalBadge">
-        <span class="total-dot"></span>
-        <span id="totalBadgeText">25 контактов</span>
+      <div class="header-meta">
+        <div class="total-badge" id="totalBadge">
+          <span class="total-dot" id="syncDot"></span>
+          <span id="totalBadgeText">25 контактов</span>
+        </div>
+        <button type="button" class="sync-refresh-btn" id="publicRefreshBtn" aria-label="Обновить из базы" title="Обновить из базы">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -1600,7 +1774,7 @@
     <!-- Public Read-Only Contacts Area -->
     <main class="main-content" id="contactsContainer"></main>
 
-    <!-- Barely noticeable Admin trigger at bottom -->
+    <!-- Discreet Admin trigger at bottom -->
     <footer class="footer">
       <button type="button" class="admin-trigger" id="adminTriggerBtn" aria-label="Управление">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1673,7 +1847,7 @@
           </div>
           <div>
             <h2>Админ-панель</h2>
-            <p>Загрузка фото, редактирование номеров и контактов</p>
+            <p>Фото, номера, контакты и синхронизация с базой</p>
           </div>
         </div>
         <button type="button" class="btn btn-secondary" id="adminCloseBtn">
@@ -1686,18 +1860,28 @@
         </button>
       </div>
 
-      <div class="admin-stats" id="adminStats"></div>
-
-      <div class="admin-hint">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 16v-4"></path>
-          <path d="M12 8h.01"></path>
-        </svg>
-        <div>
-          Все изменения и фото сразу сохраняются в этом браузере. Чтобы их увидели все на GitHub Pages — нажмите <strong>«Скачать index.html»</strong> и замените этот файл в своём репозитории.
+      <!-- Cloud DB Status Banner -->
+      <div class="db-banner" id="dbBanner">
+        <div class="db-banner-info">
+          <div class="db-status-icon" id="dbStatusIcon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="db-banner-title" id="dbBannerTitle">База данных не подключена</div>
+            <div class="db-banner-desc" id="dbBannerDesc">Подключите бесплатную базу Supabase, чтобы все фото и правки автоматически синхронизировались у всех.</div>
+          </div>
+        </div>
+        <div class="db-banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="adminSyncNowBtn" style="display: none;">Синхронизировать</button>
+          <button type="button" class="btn btn-primary btn-sm" id="adminDbSettingsBtn">Настроить базу</button>
         </div>
       </div>
+
+      <div class="admin-stats" id="adminStats"></div>
 
       <div class="admin-toolbar">
         <button type="button" class="btn btn-primary" id="adminAddBtn">
@@ -1801,6 +1985,72 @@
     </div>
   </div>
 
+  <!-- Supabase DB Settings Modal -->
+  <div class="modal-backdrop" id="dbModal" role="dialog" aria-modal="true" aria-label="Подключение базы данных">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>База данных Supabase</h3>
+        <button type="button" class="close-icon-btn" id="dbCloseBtn" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="dbForm" novalidate>
+        <div class="field">
+          <label for="dbUrlInput">Project URL (из Supabase → Settings → API)</label>
+          <input type="url" id="dbUrlInput" class="input" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="dbKeyInput">Anon / Publishable Key</label>
+          <input type="text" id="dbKeyInput" class="input" placeholder="sb_publishable_... или eyJhbGci..." autocomplete="off" />
+        </div>
+
+        <div class="sql-box">
+          <div class="sql-box-head">
+            <span>SQL для создания таблицы (выполнить 1 раз в SQL Editor)</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copySqlBtn">Скопировать SQL</button>
+          </div>
+          <pre class="sql-code" id="sqlCodeBlock">create table if not exists public.contacts (
+  id text primary key,
+  category text not null default 'classmates',
+  name text not null,
+  role text not null default '',
+  phone text not null default '',
+  photo text not null default '',
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.contacts enable row level security;
+
+drop policy if exists "public_read" on public.contacts;
+create policy "public_read" on public.contacts for select using (true);
+
+drop policy if exists "public_insert" on public.contacts;
+create policy "public_insert" on public.contacts for insert with check (true);
+
+drop policy if exists "public_update" on public.contacts;
+create policy "public_update" on public.contacts for update using (true) with check (true);
+
+drop policy if exists "public_delete" on public.contacts;
+create policy "public_delete" on public.contacts for delete using (true);</pre>
+        </div>
+
+        <div class="db-note">
+          После подключения нажмите <strong>«Скачать index.html»</strong> в админке и замените файл на GitHub <strong>один раз</strong> — ключи базы вошьются внутрь, и дальше все фото и номера будут синхронизироваться у всех автоматически.
+        </div>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-danger-soft" id="dbDisconnectBtn" style="flex: 0 0 auto; display: none;">Отключить</button>
+          <button type="submit" class="btn btn-primary" id="dbConnectBtn">Подключить и синхронизировать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-card confirm-card">
@@ -1826,7 +2076,16 @@
       "use strict";
 
       // ============================================================
-      // INITIAL DATA (managed automatically when exporting index.html)
+      // DATABASE CONFIG (Supabase — filled in here or via Admin Panel)
+      // ============================================================
+      const EMBEDDED_DB_CONFIG = /*__DB_START__*/{
+  "supabaseUrl": "",
+  "supabaseAnonKey": "",
+  "tableName": "contacts"
+}/*__DB_END__*/;
+
+      // ============================================================
+      // INITIAL CONTACTS (fallback before DB is connected)
       // ============================================================
       const INITIAL_CONTACTS = /*__DATA_START__*/[
   {
@@ -1835,7 +2094,8 @@
     "name": "Анашев Дмитрий Леонидович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 1
   },
   {
     "id": "c-2",
@@ -1843,7 +2103,8 @@
     "name": "Арыстанов Азамат Артурович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 2
   },
   {
     "id": "c-3",
@@ -1851,7 +2112,8 @@
     "name": "Варюхин Тимофей Максимович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 3
   },
   {
     "id": "c-4",
@@ -1859,7 +2121,8 @@
     "name": "Вермеенко Владимир Ярославович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 4
   },
   {
     "id": "c-5",
@@ -1867,7 +2130,8 @@
     "name": "Гармидер Олеся Викторовна",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 5
   },
   {
     "id": "c-6",
@@ -1875,7 +2139,8 @@
     "name": "Даудов Александр Артемович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 6
   },
   {
     "id": "c-7",
@@ -1883,7 +2148,8 @@
     "name": "Дьяков Егор Сергеевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 7
   },
   {
     "id": "c-8",
@@ -1891,7 +2157,8 @@
     "name": "Ильинов Павел Антонович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 8
   },
   {
     "id": "c-9",
@@ -1899,7 +2166,8 @@
     "name": "Иванов Мирослав Фёдорович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 9
   },
   {
     "id": "c-10",
@@ -1907,7 +2175,8 @@
     "name": "Кабанов Максим Сергеевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 10
   },
   {
     "id": "c-11",
@@ -1915,7 +2184,8 @@
     "name": "Мишина Кристина Николаевна",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 11
   },
   {
     "id": "c-12",
@@ -1923,7 +2193,8 @@
     "name": "Невская София Станиславовна",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 12
   },
   {
     "id": "c-13",
@@ -1931,7 +2202,8 @@
     "name": "Попов Роман Александрович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 13
   },
   {
     "id": "c-14",
@@ -1939,7 +2211,8 @@
     "name": "Петров Богдан Матвеевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 14
   },
   {
     "id": "c-15",
@@ -1947,7 +2220,8 @@
     "name": "Прокудин Владислав Евгеньевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 15
   },
   {
     "id": "c-16",
@@ -1955,7 +2229,8 @@
     "name": "Прохоренков Никита Андреевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 16
   },
   {
     "id": "c-17",
@@ -1963,7 +2238,8 @@
     "name": "Семашкин Светослав Александрович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 17
   },
   {
     "id": "c-18",
@@ -1971,7 +2247,8 @@
     "name": "Сенаторов Александр Викторович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 18
   },
   {
     "id": "c-19",
@@ -1979,7 +2256,8 @@
     "name": "Снежко Михаил Иванович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 19
   },
   {
     "id": "c-20",
@@ -1987,7 +2265,8 @@
     "name": "Соболева София Михайловна",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 20
   },
   {
     "id": "c-21",
@@ -1995,7 +2274,8 @@
     "name": "Стома Кирилл Евгеньевич",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 21
   },
   {
     "id": "c-22",
@@ -2003,7 +2283,8 @@
     "name": "Ткачев Егор Владимирович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 22
   },
   {
     "id": "c-23",
@@ -2011,7 +2292,8 @@
     "name": "Фадеев Сергей Владимирович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 23
   },
   {
     "id": "c-24",
@@ -2019,7 +2301,8 @@
     "name": "Царев Александр Павлович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 24
   },
   {
     "id": "c-25",
@@ -2027,12 +2310,15 @@
     "name": "Эдаев Абду-Рохим Ахмедович",
     "role": "",
     "phone": "",
-    "photo": ""
+    "photo": "",
+    "sort_order": 25
   }
 ]/*__DATA_END__*/;
 
-      const STORAGE_KEY = "notebook_contacts_v1";
+      const STORAGE_KEY = "notebook_contacts_v2";
+      const DB_STORAGE_KEY = "notebook_db_config_v1";
       const ADMIN_PIN = "808";
+      const AUTO_SYNC_INTERVAL_MS = 30000;
 
       const AVATAR_PALETTES = [
         ["linear-gradient(135deg, #dceafe 0%, #c6defe 100%)", "#1d4ed8"],
@@ -2048,7 +2334,8 @@
       // ============================================================
       // STATE
       // ============================================================
-      let contacts = loadContacts();
+      let dbConfig = loadDbConfig();
+      let contacts = loadLocalContacts();
       let activeTab = "all";
       let searchQuery = "";
       let adminFilter = "all";
@@ -2060,12 +2347,17 @@
       let editingPhoto = "";
       let quickPhotoTargetId = null;
       let confirmCallback = null;
+      let syncState = "idle"; // idle | syncing | synced | error
+      let lastSyncTime = null;
+      let isSyncBusy = false;
 
       // ============================================================
       // DOM REFERENCES
       // ============================================================
       const contactsContainer = document.getElementById("contactsContainer");
       const totalBadgeText = document.getElementById("totalBadgeText");
+      const syncDot = document.getElementById("syncDot");
+      const publicRefreshBtn = document.getElementById("publicRefreshBtn");
       const countAll = document.getElementById("countAll");
       const countLeadership = document.getElementById("countLeadership");
       const countClassmates = document.getElementById("countClassmates");
@@ -2088,6 +2380,11 @@
 
       const adminOverlay = document.getElementById("adminOverlay");
       const adminCloseBtn = document.getElementById("adminCloseBtn");
+      const dbStatusIcon = document.getElementById("dbStatusIcon");
+      const dbBannerTitle = document.getElementById("dbBannerTitle");
+      const dbBannerDesc = document.getElementById("dbBannerDesc");
+      const adminSyncNowBtn = document.getElementById("adminSyncNowBtn");
+      const adminDbSettingsBtn = document.getElementById("adminDbSettingsBtn");
       const adminStats = document.getElementById("adminStats");
       const adminList = document.getElementById("adminList");
       const adminFilterChips = document.getElementById("adminFilterChips");
@@ -2112,6 +2409,16 @@
       const fieldPhone = document.getElementById("fieldPhone");
       const fieldPhotoUrl = document.getElementById("fieldPhotoUrl");
 
+      const dbModal = document.getElementById("dbModal");
+      const dbCloseBtn = document.getElementById("dbCloseBtn");
+      const dbForm = document.getElementById("dbForm");
+      const dbUrlInput = document.getElementById("dbUrlInput");
+      const dbKeyInput = document.getElementById("dbKeyInput");
+      const copySqlBtn = document.getElementById("copySqlBtn");
+      const sqlCodeBlock = document.getElementById("sqlCodeBlock");
+      const dbDisconnectBtn = document.getElementById("dbDisconnectBtn");
+      const dbConnectBtn = document.getElementById("dbConnectBtn");
+
       const confirmModal = document.getElementById("confirmModal");
       const confirmTitle = document.getElementById("confirmTitle");
       const confirmMessage = document.getElementById("confirmMessage");
@@ -2124,11 +2431,58 @@
       const toastWrap = document.getElementById("toastWrap");
 
       // ============================================================
-      // HELPERS
+      // CONFIG & STORAGE HELPERS
       // ============================================================
-      function loadContacts() {
+      function cleanSupabaseUrl(raw) {
+        let u = String(raw || "").trim().replace(/\/+$/, "");
+        if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+        return u;
+      }
+
+      function loadDbConfig() {
+        const embeddedUrl = cleanSupabaseUrl(EMBEDDED_DB_CONFIG && EMBEDDED_DB_CONFIG.supabaseUrl);
+        const embeddedKey = String((EMBEDDED_DB_CONFIG && EMBEDDED_DB_CONFIG.supabaseAnonKey) || "").trim();
+        const tableName = String((EMBEDDED_DB_CONFIG && EMBEDDED_DB_CONFIG.tableName) || "contacts").trim() || "contacts";
+
+        // Embedded config in index.html takes priority for all visitors
+        if (embeddedUrl && embeddedKey) {
+          return { supabaseUrl: embeddedUrl, supabaseAnonKey: embeddedKey, tableName, source: "embedded" };
+        }
+        // Fallback: locally saved config (while setting up via Admin Panel)
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
+          const saved = localStorage.getItem(DB_STORAGE_KEY);
+          if (saved) {
+            const p = JSON.parse(saved);
+            const u = cleanSupabaseUrl(p.supabaseUrl);
+            const k = String(p.supabaseAnonKey || "").trim();
+            if (u && k) {
+              return { supabaseUrl: u, supabaseAnonKey: k, tableName: p.tableName || "contacts", source: "local" };
+            }
+          }
+        } catch {}
+        return { supabaseUrl: "", supabaseAnonKey: "", tableName, source: "none" };
+      }
+
+      function isDbConfigured() {
+        return Boolean(dbConfig.supabaseUrl && dbConfig.supabaseAnonKey);
+      }
+
+      function saveLocalDbConfig(url, key) {
+        const u = cleanSupabaseUrl(url);
+        const k = String(key || "").trim();
+        if (!u || !k) {
+          localStorage.removeItem(DB_STORAGE_KEY);
+          dbConfig = { supabaseUrl: "", supabaseAnonKey: "", tableName: "contacts", source: "none" };
+          return;
+        }
+        const cfg = { supabaseUrl: u, supabaseAnonKey: k, tableName: dbConfig.tableName || "contacts" };
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(cfg));
+        dbConfig = { ...cfg, source: "local" };
+      }
+
+      function loadLocalContacts() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("notebook_contacts_v1");
           if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed)) return parsed.map(normalizeContact);
@@ -2147,29 +2501,244 @@
           role: String(item.role || "").trim(),
           phone: String(item.phone || "").trim(),
           photo: String(item.photo || "").trim(),
+          sort_order: Number.isFinite(Number(item.sort_order)) ? Number(item.sort_order) : (idx + 1),
         };
       }
 
-      function saveContacts() {
+      function saveLocalContacts() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
           return true;
         } catch (err) {
-          showToast("Недостаточно памяти браузера для сохранения фото");
+          showToast("Недостаточно памяти браузера для кэша");
           return false;
         }
       }
 
       function getStorageSizeKB() {
         try {
-          const str = JSON.stringify(contacts);
-          const bytes = new Blob([str]).size;
+          const bytes = new Blob([JSON.stringify(contacts)]).size;
           return (bytes / 1024).toFixed(0);
         } catch {
           return "0";
         }
       }
 
+      // ============================================================
+      // SUPABASE REST API LAYER (Zero external SDK dependencies)
+      // ============================================================
+      function getDbEndpoint(query = "") {
+        const table = encodeURIComponent(dbConfig.tableName || "contacts");
+        return `${dbConfig.supabaseUrl}/rest/v1/${table}${query}`;
+      }
+
+      function getDbHeaders(extra = {}) {
+        const key = dbConfig.supabaseAnonKey.trim();
+        const headers = {
+          apikey: key,
+          ...extra,
+        };
+        if (key.startsWith("eyJ")) {
+          headers["Authorization"] = "Bearer " + key;
+        }
+        return headers;
+      }
+
+      async function dbFetchAll() {
+        const resp = await fetch(
+          getDbEndpoint("?select=id,category,name,role,phone,photo,sort_order&order=sort_order.asc,id.asc"),
+          {
+            method: "GET",
+            headers: getDbHeaders({ Accept: "application/json" }),
+            cache: "no-store",
+          }
+        );
+        if (!resp.ok) {
+          const msg = await resp.text().catch(() => "");
+          throw new Error(`HTTP ${resp.status}${msg ? ": " + msg.slice(0, 120) : ""}`);
+        }
+        const rows = await resp.json();
+        if (!Array.isArray(rows)) throw new Error("Неверный ответ базы");
+        return rows.map(normalizeContact);
+      }
+
+      async function dbUpsertRows(items) {
+        const payload = (Array.isArray(items) ? items : [items]).map((c, idx) => ({
+          id: c.id,
+          category: c.category === "leadership" ? "leadership" : "classmates",
+          name: c.name,
+          role: c.role || "",
+          phone: c.phone || "",
+          photo: c.photo || "",
+          sort_order: Number.isFinite(Number(c.sort_order)) ? Number(c.sort_order) : (idx + 1),
+          updated_at: new Date().toISOString(),
+        }));
+        const resp = await fetch(getDbEndpoint("?on_conflict=id"), {
+          method: "POST",
+          headers: getDbHeaders({
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          }),
+          body: JSON.stringify(payload),
+        });
+        if (!resp.ok) {
+          const msg = await resp.text().catch(() => "");
+          throw new Error(`Ошибка записи (${resp.status})${msg ? ": " + msg.slice(0, 100) : ""}`);
+        }
+      }
+
+      async function dbDeleteRow(id) {
+        const resp = await fetch(getDbEndpoint(`?id=eq.${encodeURIComponent(id)}`), {
+          method: "DELETE",
+          headers: getDbHeaders({ Prefer: "return=minimal" }),
+        });
+        if (!resp.ok) {
+          const msg = await resp.text().catch(() => "");
+          throw new Error(`Ошибка удаления (${resp.status})${msg ? ": " + msg.slice(0, 100) : ""}`);
+        }
+      }
+
+      async function dbReplaceAll(newList) {
+        // Fetch remote IDs to remove obsolete ones, then upsert all current rows
+        const remote = await dbFetchAll();
+        const keepIds = new Set(newList.map(c => c.id));
+        const toDelete = remote.filter(r => !keepIds.has(r.id));
+        for (const row of toDelete) {
+          await dbDeleteRow(row.id);
+        }
+        if (newList.length > 0) {
+          await dbUpsertRows(newList);
+        }
+      }
+
+      function updateSyncIndicators() {
+        const configured = isDbConfigured();
+        publicRefreshBtn.classList.toggle("visible", configured);
+        publicRefreshBtn.classList.toggle("spinning", syncState === "syncing");
+
+        syncDot.classList.remove("synced", "syncing", "error");
+        if (configured) {
+          if (syncState === "syncing") syncDot.classList.add("syncing");
+          else if (syncState === "synced") syncDot.classList.add("synced");
+          else if (syncState === "error") syncDot.classList.add("error");
+        }
+
+        // Admin banner update
+        if (configured) {
+          dbStatusIcon.classList.add("connected");
+          adminSyncNowBtn.style.display = "inline-flex";
+          adminDbSettingsBtn.textContent = "Настройки базы";
+          if (syncState === "syncing") {
+            dbBannerTitle.textContent = "Синхронизация с базой…";
+          } else if (syncState === "error") {
+            dbBannerTitle.textContent = "Ошибка связи с базой";
+          } else {
+            dbBannerTitle.textContent = dbConfig.source === "embedded"
+              ? "База Supabase подключена для всех"
+              : "База Supabase подключена (локально)";
+          }
+
+          if (dbConfig.source === "local") {
+            dbBannerDesc.innerHTML = "Скачайте обновлённый <strong>index.html</strong> и замените его на GitHub 1 раз, чтобы база заработала на всех устройствах.";
+          } else {
+            const timeStr = lastSyncTime
+              ? `Последняя синхронизация: ${lastSyncTime.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+              : "Все изменения и фото сразу синхронизируются со всеми устройствами.";
+            dbBannerDesc.textContent = timeStr;
+          }
+        } else {
+          dbStatusIcon.classList.remove("connected");
+          adminSyncNowBtn.style.display = "none";
+          adminDbSettingsBtn.textContent = "Настроить базу";
+          dbBannerTitle.textContent = "База данных не подключена";
+          dbBannerDesc.textContent = "Подключите бесплатную базу Supabase, чтобы фото, номера и контакты синхронизировались у всех.";
+        }
+      }
+
+      async function syncFromDatabase({ silent = false, seedIfEmpty = false } = {}) {
+        if (!isDbConfigured() || isSyncBusy) return false;
+        isSyncBusy = true;
+        syncState = "syncing";
+        updateSyncIndicators();
+
+        try {
+          const remoteRows = await dbFetchAll();
+          if (remoteRows.length === 0 && seedIfEmpty && contacts.length > 0) {
+            await dbUpsertRows(contacts);
+            lastSyncTime = new Date();
+            syncState = "synced";
+            updateSyncIndicators();
+            if (!silent) showToast(`База заполнена (${contacts.length} контактов)`);
+            return true;
+          }
+
+          if (remoteRows.length > 0) {
+            const beforeSig = JSON.stringify(contacts);
+            const afterSig = JSON.stringify(remoteRows);
+            if (beforeSig !== afterSig) {
+              contacts = remoteRows;
+              saveLocalContacts();
+              renderMain();
+              if (isAdminUnlocked) renderAdmin();
+            }
+          }
+
+          lastSyncTime = new Date();
+          syncState = "synced";
+          updateSyncIndicators();
+          if (!silent) showToast("Синхронизировано с базой");
+          return true;
+        } catch (err) {
+          console.error("DB sync error:", err);
+          syncState = "error";
+          updateSyncIndicators();
+          if (!silent) showToast("Не удалось связаться с базой");
+          return false;
+        } finally {
+          isSyncBusy = false;
+          updateSyncIndicators();
+        }
+      }
+
+      async function pushContactToDb(contact) {
+        if (!isDbConfigured()) return false;
+        syncState = "syncing";
+        updateSyncIndicators();
+        try {
+          await dbUpsertRows(contact);
+          lastSyncTime = new Date();
+          syncState = "synced";
+          updateSyncIndicators();
+          return true;
+        } catch (err) {
+          console.error("DB upsert error:", err);
+          syncState = "error";
+          updateSyncIndicators();
+          return false;
+        }
+      }
+
+      async function deleteContactFromDb(id) {
+        if (!isDbConfigured()) return false;
+        syncState = "syncing";
+        updateSyncIndicators();
+        try {
+          await dbDeleteRow(id);
+          lastSyncTime = new Date();
+          syncState = "synced";
+          updateSyncIndicators();
+          return true;
+        } catch (err) {
+          console.error("DB delete error:", err);
+          syncState = "error";
+          updateSyncIndicators();
+          return false;
+        }
+      }
+
+      // ============================================================
+      // UI HELPERS
+      // ============================================================
       function escapeHtml(str) {
         return String(str ?? "")
           .replace(/&/g, "&amp;")
@@ -2237,7 +2806,7 @@
         setTimeout(() => {
           el.classList.add("out");
           setTimeout(() => el.remove(), 260);
-        }, 2300);
+        }, 2400);
       }
 
       function compressImageFile(file, size = 320, quality = 0.8) {
@@ -2256,7 +2825,6 @@
               canvas.width = size;
               canvas.height = size;
               const ctx = canvas.getContext("2d");
-              // Center-crop cover
               const minSide = Math.min(img.width, img.height);
               const sx = (img.width - minSide) / 2;
               const sy = (img.height - minSide) / 2;
@@ -2292,6 +2860,19 @@
         );
       }
 
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+
       // ============================================================
       // SEGMENTED INDICATOR POSITIONING
       // ============================================================
@@ -2306,7 +2887,7 @@
       }
 
       // ============================================================
-      // PUBLIC VIEW RENDERING (strictly read-only: NO edit/delete buttons!)
+      // PUBLIC VIEW RENDERING (read-only)
       // ============================================================
       function renderMain() {
         const leadershipAll = contacts.filter(c => c.category === "leadership");
@@ -2467,6 +3048,8 @@
       // ADMIN PANEL RENDERING
       // ============================================================
       function renderAdmin() {
+        updateSyncIndicators();
+
         const withPhoto = contacts.filter(c => isSafePhotoSrc(c.photo)).length;
         const withPhone = contacts.filter(c => Boolean(c.phone)).length;
         const leadCount = contacts.filter(c => c.category === "leadership").length;
@@ -2477,7 +3060,7 @@
           <span class="stat-pill">Руководство: <strong>${leadCount}</strong></span>
           <span class="stat-pill">С фото: <strong>${withPhoto}/${contacts.length}</strong></span>
           <span class="stat-pill">С номером: <strong>${withPhone}/${contacts.length}</strong></span>
-          <span class="stat-pill">Размер данных: <strong>~${sizeKB} КБ</strong></span>
+          <span class="stat-pill">Размер: <strong>~${sizeKB} КБ</strong></span>
         `;
 
         const q = adminSearch.trim().toLowerCase();
@@ -2558,7 +3141,7 @@
       }
 
       // ============================================================
-      // MODALS: PIN, LIGHTBOX, EDIT, CONFIRM
+      // MODALS: PIN, LIGHTBOX, EDIT, DB, CONFIRM
       // ============================================================
       function openPinModal() {
         pinBuffer = "";
@@ -2689,6 +3272,17 @@
         editModal.classList.remove("open");
       }
 
+      function openDbModal() {
+        dbUrlInput.value = dbConfig.supabaseUrl || "";
+        dbKeyInput.value = dbConfig.supabaseAnonKey || "";
+        dbDisconnectBtn.style.display = isDbConfigured() ? "inline-flex" : "none";
+        dbModal.classList.add("open");
+      }
+
+      function closeDbModal() {
+        dbModal.classList.remove("open");
+      }
+
       function openConfirm(title, message, okLabel, onConfirm) {
         confirmTitle.textContent = title;
         confirmMessage.textContent = message;
@@ -2717,39 +3311,59 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
+      function replaceMarkerBlock(source, startMarker, endMarker, valueObj) {
+        const sIdx = source.indexOf(startMarker);
+        const eIdx = source.indexOf(endMarker);
+        if (sIdx === -1 || eIdx === -1 || eIdx <= sIdx) return null;
+        const jsonText = JSON.stringify(valueObj, null, 2)
+          .replace(/<\//g, "<\\/")
+          .replace(/</g, "\\u003c")
+          .replace(/>/g, "\\u003e");
+        return source.slice(0, sIdx + startMarker.length) + jsonText + source.slice(eIdx);
+      }
+
       async function exportUpdatedHtml() {
         try {
           const cleanUrl = window.location.href.split("#")[0].split("?")[0];
           const resp = await fetch(cleanUrl, { cache: "no-store" });
           if (!resp.ok) throw new Error("fetch failed");
-          const rawHtml = await resp.text();
-          const startMarker = "/*__" + "DATA_START__*/";
-          const endMarker = "/*__" + "DATA_END__*/";
-          const sIdx = rawHtml.indexOf(startMarker);
-          const eIdx = rawHtml.indexOf(endMarker);
-          if (sIdx === -1 || eIdx === -1 || eIdx <= sIdx) {
-            throw new Error("markers missing");
-          }
-          const jsonText = JSON.stringify(contacts, null, 2)
-            .replace(/<\//g, "<\\/")
-            .replace(/</g, "\\u003c")
-            .replace(/>/g, "\\u003e");
-          const updatedHtml =
-            rawHtml.slice(0, sIdx + startMarker.length) +
-            jsonText +
-            rawHtml.slice(eIdx);
-          triggerDownload("index.html", updatedHtml, "text/html;charset=utf-8");
-          showToast("Файл index.html скачан — загрузите его на GitHub");
+          let rawHtml = await resp.text();
+
+          const dbExport = {
+            supabaseUrl: dbConfig.supabaseUrl || "",
+            supabaseAnonKey: dbConfig.supabaseAnonKey || "",
+            tableName: dbConfig.tableName || "contacts",
+          };
+          const withDb = replaceMarkerBlock(
+            rawHtml,
+            "/*__" + "DB_START__*/",
+            "/*__" + "DB_END__*/",
+            dbExport
+          );
+          if (!withDb) throw new Error("db markers missing");
+
+          const withData = replaceMarkerBlock(
+            withDb,
+            "/*__" + "DATA_START__*/",
+            "/*__" + "DATA_END__*/",
+            contacts
+          );
+          if (!withData) throw new Error("data markers missing");
+
+          triggerDownload("index.html", withData, "text/html;charset=utf-8");
+          showToast(
+            isDbConfigured()
+              ? "index.html с настройками базы скачан — замените его на GitHub"
+              : "index.html скачан — загрузите его на GitHub"
+          );
         } catch (err) {
-          // Fallback when opened locally via file:// where browser blocks fetch()
           exportJsonBackup();
-          showToast("На локальном файле скачан JSON — для HTML откройте сайт с GitHub");
+          showToast("Для выгрузки HTML откройте сайт по ссылке GitHub");
         }
       }
 
       function exportJsonBackup() {
-        const content = JSON.stringify(contacts, null, 2);
-        triggerDownload("contacts-backup.json", content, "application/json;charset=utf-8");
+        triggerDownload("contacts-backup.json", JSON.stringify(contacts, null, 2), "application/json;charset=utf-8");
         showToast("Резервная копия JSON скачана");
       }
 
@@ -2772,6 +3386,10 @@
         requestAnimationFrame(updateSegmentIndicator);
       });
 
+      publicRefreshBtn.addEventListener("click", () => {
+        syncFromDatabase({ silent: false, seedIfEmpty: false });
+      });
+
       searchInput.addEventListener("input", () => {
         searchQuery = searchInput.value;
         searchClear.classList.toggle("visible", searchQuery.length > 0);
@@ -2786,22 +3404,12 @@
         renderMain();
       });
 
-      // Public card clicks (lightbox & copy phone only)
       contactsContainer.addEventListener("click", async (e) => {
         const copyBtn = e.target.closest("[data-copy-phone]");
         if (copyBtn) {
           const phone = copyBtn.dataset.copyPhone;
           try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(phone);
-            } else {
-              const ta = document.createElement("textarea");
-              ta.value = phone;
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand("copy");
-              ta.remove();
-            }
+            await copyToClipboard(phone);
             copyBtn.classList.add("copied");
             showToast("Номер скопирован");
             setTimeout(() => copyBtn.classList.remove("copied"), 1300);
@@ -2847,7 +3455,6 @@
         if (e.target === pinModal) closePinModal();
       });
 
-      // Hardware keyboard support for PIN & Escape
       document.addEventListener("keydown", (e) => {
         if (pinModal.classList.contains("open")) {
           if (/^\d$/.test(e.key)) handlePinInput(e.key);
@@ -2857,6 +3464,7 @@
         }
         if (e.key === "Escape") {
           if (confirmModal.classList.contains("open")) closeConfirm();
+          else if (dbModal.classList.contains("open")) closeDbModal();
           else if (editModal.classList.contains("open")) closeEditModal();
           else if (lightboxModal.classList.contains("open")) closeLightbox();
           else if (adminOverlay.classList.contains("open")) closeAdminPanel();
@@ -2869,18 +3477,34 @@
       adminExportHtmlBtn.addEventListener("click", exportUpdatedHtml);
       adminExportJsonBtn.addEventListener("click", exportJsonBackup);
       adminImportJsonBtn.addEventListener("click", () => importJsonInput.click());
+      adminDbSettingsBtn.addEventListener("click", openDbModal);
+      adminSyncNowBtn.addEventListener("click", () => {
+        syncFromDatabase({ silent: false, seedIfEmpty: true });
+      });
 
       adminResetBtn.addEventListener("click", () => {
         openConfirm(
-          "Сбросить изменения?",
-          "Все локальные правки и загруженные в браузер фото будут заменены исходным списком из файла.",
+          "Сбросить список?",
+          isDbConfigured()
+            ? "Локальный кэш и таблица в базе вернутся к исходному списку из 25 контактов."
+            : "Все локальные правки и фото будут заменены исходным списком из файла.",
           "Сбросить",
-          () => {
+          async () => {
             localStorage.removeItem(STORAGE_KEY);
             contacts = INITIAL_CONTACTS.map(normalizeContact);
+            saveLocalContacts();
             renderAdmin();
             renderMain();
-            showToast("Список сброшен к исходному");
+            if (isDbConfigured()) {
+              try {
+                await dbReplaceAll(contacts);
+                showToast("База сброшена к исходному списку");
+              } catch {
+                showToast("Сброшено локально (ошибка обновления базы)");
+              }
+            } else {
+              showToast("Список сброшен к исходному");
+            }
           }
         );
       });
@@ -2898,18 +3522,23 @@
         renderAdmin();
       });
 
-      // Admin list actions (quick photo upload, clear photo, edit, delete)
-      adminList.addEventListener("click", (e) => {
+      // Admin list actions
+      adminList.addEventListener("click", async (e) => {
         const clearPhotoBtn = e.target.closest("[data-clear-photo]");
         if (clearPhotoBtn) {
           const id = clearPhotoBtn.dataset.clearPhoto;
           const idx = contacts.findIndex(c => c.id === id);
           if (idx !== -1) {
             contacts[idx].photo = "";
-            saveContacts();
+            saveLocalContacts();
             renderAdmin();
             renderMain();
-            showToast("Фото удалено");
+            if (isDbConfigured()) {
+              const ok = await pushContactToDb(contacts[idx]);
+              showToast(ok ? "Фото удалено из базы" : "Удалено локально (ошибка сети)");
+            } else {
+              showToast("Фото удалено");
+            }
           }
           return;
         }
@@ -2937,57 +3566,74 @@
             "Удалить контакт?",
             `Контакт «${c.name}» будет удалён из записной книжки.`,
             "Удалить",
-            () => {
+            async () => {
               contacts = contacts.filter(item => item.id !== c.id);
-              saveContacts();
+              saveLocalContacts();
               renderAdmin();
               renderMain();
-              showToast("Контакт удалён");
+              if (isDbConfigured()) {
+                const ok = await deleteContactFromDb(c.id);
+                showToast(ok ? "Контакт удалён из базы" : "Удалено локально (ошибка сети)");
+              } else {
+                showToast("Контакт удалён");
+              }
             }
           );
         }
       });
 
-      // Quick photo upload handler
+      // Quick photo upload
       quickPhotoInput.addEventListener("change", async () => {
         const file = quickPhotoInput.files && quickPhotoInput.files[0];
         if (!file || !quickPhotoTargetId) return;
+        const targetId = quickPhotoTargetId;
+        quickPhotoTargetId = null;
         try {
           const dataUrl = await compressImageFile(file, 320, 0.8);
-          const idx = contacts.findIndex(c => c.id === quickPhotoTargetId);
+          const idx = contacts.findIndex(c => c.id === targetId);
           if (idx !== -1) {
             const prev = contacts[idx].photo;
             contacts[idx].photo = dataUrl;
-            if (!saveContacts()) {
+            if (!saveLocalContacts()) {
               contacts[idx].photo = prev;
               return;
             }
             renderAdmin();
             renderMain();
-            showToast("Фото загружено");
+            if (isDbConfigured()) {
+              showToast("Загружаем фото в базу…");
+              const ok = await pushContactToDb(contacts[idx]);
+              showToast(ok ? "Фото сохранено в базе" : "Сохранено локально (ошибка сети)");
+            } else {
+              showToast("Фото загружено");
+            }
           }
         } catch (err) {
           showToast(err.message || "Не удалось загрузить фото");
-        } finally {
-          quickPhotoTargetId = null;
         }
       });
 
-      // Import JSON handler
+      // Import JSON
       importJsonInput.addEventListener("change", () => {
         const file = importJsonInput.files && importJsonInput.files[0];
         importJsonInput.value = "";
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const parsed = JSON.parse(String(reader.result));
             if (!Array.isArray(parsed)) throw new Error("Неверный формат");
             contacts = parsed.map(normalizeContact);
-            saveContacts();
+            saveLocalContacts();
             renderAdmin();
             renderMain();
-            showToast(`Импортировано контактов: ${contacts.length}`);
+            if (isDbConfigured()) {
+              showToast("Отправляем импорт в базу…");
+              await dbReplaceAll(contacts);
+              showToast(`Импортировано в базу: ${contacts.length}`);
+            } else {
+              showToast(`Импортировано контактов: ${contacts.length}`);
+            }
           } catch {
             showToast("Ошибка чтения JSON файла");
           }
@@ -3027,11 +3673,8 @@
 
       fieldPhotoUrl.addEventListener("input", () => {
         const v = fieldPhotoUrl.value.trim();
-        if (v) {
-          editingPhoto = v;
-        } else if (!editingPhoto.startsWith("data:")) {
-          editingPhoto = "";
-        }
+        if (v) editingPhoto = v;
+        else if (!editingPhoto.startsWith("data:")) editingPhoto = "";
         updateFormPhotoPreview();
       });
 
@@ -3059,7 +3702,7 @@
         updateFormPhotoPreview();
       });
 
-      contactForm.addEventListener("submit", (e) => {
+      contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = fieldName.value.trim();
         if (!name) {
@@ -3072,28 +3715,111 @@
         const phone = phoneRaw ? formatRuPhone(phoneRaw) : "";
         const photo = isSafePhotoSrc(editingPhoto) ? editingPhoto : "";
 
+        let savedContact = null;
         if (editingId) {
           const idx = contacts.findIndex(c => c.id === editingId);
           if (idx !== -1) {
             contacts[idx] = { ...contacts[idx], category: editingCategory, name, role, phone, photo };
+            savedContact = contacts[idx];
           }
-          if (!saveContacts()) return;
-          showToast("Изменения сохранены");
         } else {
-          contacts.push({
+          const maxOrder = contacts.reduce((m, c) => Math.max(m, Number(c.sort_order) || 0), 0);
+          savedContact = {
             id: "c-" + Date.now(),
             category: editingCategory,
             name,
             role,
             phone,
-            photo
-          });
-          if (!saveContacts()) return;
-          showToast("Контакт добавлен");
+            photo,
+            sort_order: maxOrder + 1,
+          };
+          contacts.push(savedContact);
         }
+
+        if (!saveLocalContacts()) return;
         closeEditModal();
         renderAdmin();
         renderMain();
+
+        if (isDbConfigured() && savedContact) {
+          const ok = await pushContactToDb(savedContact);
+          showToast(ok ? "Сохранено и синхронизировано" : "Сохранено локально (ошибка базы)");
+        } else {
+          showToast(editingId ? "Изменения сохранены" : "Контакт добавлен");
+        }
+      });
+
+      // DB Modal events
+      dbCloseBtn.addEventListener("click", closeDbModal);
+      dbModal.addEventListener("click", (e) => {
+        if (e.target === dbModal) closeDbModal();
+      });
+
+      copySqlBtn.addEventListener("click", async () => {
+        try {
+          await copyToClipboard(sqlCodeBlock.textContent);
+          showToast("SQL скопирован");
+        } catch {
+          showToast("Не удалось скопировать");
+        }
+      });
+
+      dbDisconnectBtn.addEventListener("click", () => {
+        saveLocalDbConfig("", "");
+        syncState = "idle";
+        closeDbModal();
+        renderAdmin();
+        showToast("Локальное подключение базы отключено");
+      });
+
+      dbForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = cleanSupabaseUrl(dbUrlInput.value);
+        const key = dbKeyInput.value.trim();
+        if (!url || !key) {
+          showToast("Укажите Project URL и ключ API");
+          return;
+        }
+        const prevCfg = { ...dbConfig };
+        dbConnectBtn.disabled = true;
+        dbConnectBtn.textContent = "Проверяем…";
+
+        try {
+          saveLocalDbConfig(url, key);
+          const remoteRows = await dbFetchAll();
+          if (remoteRows.length === 0 && contacts.length > 0) {
+            await dbUpsertRows(contacts);
+            showToast(`База подключена! Загружено ${contacts.length} контактов`);
+          } else {
+            contacts = remoteRows;
+            saveLocalContacts();
+            showToast(`База подключена! Загружено из облака: ${remoteRows.length}`);
+          }
+          lastSyncTime = new Date();
+          syncState = "synced";
+          closeDbModal();
+          renderAdmin();
+          renderMain();
+        } catch (err) {
+          console.error("DB connect failed:", err);
+          if (prevCfg.supabaseUrl && prevCfg.supabaseAnonKey) {
+            dbConfig = prevCfg;
+            if (prevCfg.source === "local") {
+              localStorage.setItem(DB_STORAGE_KEY, JSON.stringify({
+                supabaseUrl: prevCfg.supabaseUrl,
+                supabaseAnonKey: prevCfg.supabaseAnonKey,
+                tableName: prevCfg.tableName || "contacts",
+              }));
+            }
+          } else {
+            saveLocalDbConfig("", "");
+          }
+          showToast("Ошибка подключения — проверьте URL, ключ и SQL таблицы");
+        } finally {
+          dbConnectBtn.disabled = false;
+          dbConnectBtn.textContent = "Подключить и синхронизировать";
+          updateSyncIndicators();
+        }
       });
 
       // Confirm modal
@@ -3107,8 +3833,30 @@
         if (typeof fn === "function") fn();
       });
 
-      // Initial render
+      // Auto-sync when returning to PWA on iPhone or periodically
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && isDbConfigured() && !editModal.classList.contains("open")) {
+          syncFromDatabase({ silent: true, seedIfEmpty: false });
+        }
+      });
+
+      setInterval(() => {
+        if (
+          document.visibilityState === "visible" &&
+          isDbConfigured() &&
+          !editModal.classList.contains("open") &&
+          !dbModal.classList.contains("open")
+        ) {
+          syncFromDatabase({ silent: true, seedIfEmpty: false });
+        }
+      }, AUTO_SYNC_INTERVAL_MS);
+
+      // Initial render + initial cloud sync
       renderMain();
+      updateSyncIndicators();
+      if (isDbConfigured()) {
+        syncFromDatabase({ silent: true, seedIfEmpty: false });
+      }
       window.addEventListener("load", () => {
         requestAnimationFrame(updateSegmentIndicator);
       });
